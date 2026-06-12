@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage{geometry}                % See geometry.pdf to learn the layout options. There are lots.
+\geometry{letterpaper}                   % ... or a4paper or a5paper or ... 
+%\geometry{landscape}                % Activate for for rotated page geometry
+%\usepackage[parfill]{parskip}    % Activate to begin paragraphs with an empty line rather than an indent
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{epstopdf}
+\usepackage{booktabs}
+\DeclareGraphicsRule{.tif}{png}{.png}{`convert #1 `dirname #1`/`basename #1 .tif`.png}
+
+\title{Brief Article}
+\author{The Author}
+%\date{}                                           % Activate to display a given date or no date
+
+\begin{document}
+\maketitle
+%\section{}
+%\subsection{}
+% Requires: \usepackage{booktabs}
+
+% ============================================================
+% Table 1: DeanGlow1
+% ============================================================
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison of Newton and BFGS methods on DeanGlow1.}
+\label{tab:deanglow1}
+\begin{tabular}{r ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Newton} & \multicolumn{3}{c}{BFGS} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$m$ & \# Iterations & \# Fcn Evals & Time (s) & \# Iterations & \# Fcn Evals & Time (s) \\
+\midrule
+32 & 8 & 9 & 0.073 & 13 & 14 & 0.015 \\
+64 & 8 & 9 & 0.011 & 13 & 14 & 0.010 \\
+128 & 8 & 9 & 0.024 & 13 & 14 & 0.022 \\
+256 & 8 & 9 & 0.087 & 13 & 14 & 0.087 \\
+512 & 8 & 9 & 0.533 & 13 & 14 & 0.533 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+% Table 2: DeanGlow2
+% ============================================================
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison of Newton and BFGS methods on DeanGlow2.}
+\label{tab:deanglow2}
+\begin{tabular}{r ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Newton} & \multicolumn{3}{c}{BFGS} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$m$ & \# Iterations & \# Fcn Evals & Time (s) & \# Iterations & \# Fcn Evals & Time (s) \\
+\midrule
+32 & 8 & 9 & 0.006 & 9 & 11 & 0.006 \\
+64 & 8 & 9 & 0.009 & 9 & 11 & 0.007 \\
+128 & 8 & 9 & 0.022 & 9 & 11 & 0.021 \\
+256 & 8 & 9 & 0.087 & 9 & 11 & 0.091 \\
+512 & 8 & 9 & 0.542 & 9 & 11 & 0.532 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+% Table 3: DeanGlow3
+% ============================================================
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison of Newton and BFGS methods on DeanGlow3.}
+\label{tab:deanglow3}
+\begin{tabular}{r ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Newton} & \multicolumn{3}{c}{BFGS} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$m$ & \# Iterations & \# Fcn Evals & Time (s) & \# Iterations & \# Fcn Evals & Time (s) \\
+\midrule
+32 & 7 & 8 & 0.008 & 9 & 12 & 0.008 \\
+64 & 8 & 9 & 0.010 & 9 & 11 & 0.007 \\
+128 & 8 & 9 & 0.021 & 10 & 12 & 0.022 \\
+256 & 8 & 9 & 0.093 & 10 & 12 & 0.088 \\
+512 & 8 & 9 & 0.538 & 10 & 12 & 0.535 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+% Table 4: DeanGlow4
+% ============================================================
+\begin{table}[htbp]
+\centering
+\caption{Performance comparison of Newton and BFGS methods on DeanGlow4.}
+\label{tab:deanglow4}
+\begin{tabular}{r ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Newton} & \multicolumn{3}{c}{BFGS} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$m$ & \# Iterations & \# Fcn Evals & Time (s) & \# Iterations & \# Fcn Evals & Time (s) \\
+\midrule
+32 & 7 & 8 & 0.007 & 11 & 12 & 0.004 \\
+64 & 7 & 8 & 0.008 & 12 & 13 & 0.007 \\
+128 & 7 & 8 & 0.020 & 12 & 13 & 0.020 \\
+256 & 7 & 8 & 0.087 & 12 & 13 & 0.087 \\
+512 & 7 & 8 & 0.530 & 12 & 13 & 0.537 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\end{document}  

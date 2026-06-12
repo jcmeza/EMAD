@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{An Introduction to Augmented Lagrangian Methods}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\section{The Constrained Optimization Problem}
+
+Many problems in science, engineering, and economics require minimizing or maximizing an
+objective function subject to constraints. The general form of an equality-constrained
+optimization problem is:
+\begin{equation}
+  \min_{x \in \mathbb{R}^n} \; f(x)
+  \quad \text{subject to} \quad
+  c_i(x) = 0, \quad i = 1, \ldots, m
+  \label{eq:primal}
+\end{equation}
+where $f : \mathbb{R}^n \to \mathbb{R}$ is the objective function and
+$c_i : \mathbb{R}^n \to \mathbb{R}$ are the constraint functions.
+Inequality constraints can be handled by introducing slack variables or through
+extensions of the framework described here.
+
+A natural first approach is the classical \emph{method of Lagrange multipliers}, which
+transforms the constrained problem into an unconstrained one by forming the
+\textbf{Lagrangian}:
+\begin{equation}
+  L(x, \lambda) = f(x) + \sum_{i=1}^{m} \lambda_i \, c_i(x)
+  \label{eq:lagrangian}
+\end{equation}
+where $\lambda = (\lambda_1, \ldots, \lambda_m)^\top$ are the Lagrange multipliers.
+At a solution $x^*$, the first-order necessary (KKT) conditions require
+$\nabla_x L(x^*, \lambda^*) = 0$ and $c_i(x^*) = 0$ for all~$i$.
+In principle, one could find the solution by seeking a \emph{saddle point} of $L$,
+that is, a point $(x^*, \lambda^*)$ such that
+$L(x^*, \lambda) \leq L(x^*, \lambda^*) \leq L(x, \lambda^*)$
+for all $x$ and $\lambda$.
+
+In practice, however, the Lagrangian often fails to have a saddle point even when
+the original problem has a well-defined solution. This failure is connected to the
+lack of strong duality: the \emph{dual function}
+$g(\lambda) = \inf_x L(x, \lambda)$ may be $-\infty$ for some~$\lambda$, or the
+duality gap $f(x^*) - \max_\lambda g(\lambda)$ may be strictly positive.
+Moreover, even when a saddle point exists, minimizing the Lagrangian over $x$ for a
+fixed $\lambda$ may be poorly conditioned.
+These limitations motivate a more robust alternative.
+
+\section{The Augmented Lagrangian}
+
+The \textbf{Augmented Lagrangian} (also called the \emph{method of multipliers}) was
+independently developed by Hestenes~(1969) and Powell~(1969) to overcome the
+shortcomings of the classical approach. The central idea is to augment the Lagrangian
+with a quadratic penalty term for constraint violation:
+\begin{equation}
+  \mathcal{L}_\rho(x, \lambda)
+  = f(x) + \lambda^\top c(x) + \frac{\rho}{2}\,\|c(x)\|^2
+  \label{eq:auglag}
+\end{equation}
+where $c(x) = (c_1(x), \ldots, c_m(x))^\top$ and $\rho > 0$ is the
+\emph{penalty parameter}.
+
+It is important to note that the augmented Lagrangian is \emph{not} simply a penalty
+method. In a pure quadratic penalty method, one minimizes
+$f(x) + \frac{\rho}{2}\|c(x)\|^2$ and drives $\rho \to \infty$ to enforce
+feasibility. While conceptually simple, pure penalty methods suffer from severe
+ill-conditioning as $\rho$ grows large, making subproblems increasingly difficult to
+solve numerically.
+
+The key insight behind the augmented Lagrangian is that the multiplier estimate
+$\lambda$ can be \emph{updated} between subproblem solves to correct for constraint
+violations, without requiring $\rho$ to grow without bound.
+In theory, the augmented Lagrangian recovers the exact solution with a
+\emph{finite} penalty parameter, provided the multipliers are correctly
+estimated---something a pure penalty method can never guarantee.
+
+To see why, note that the first-order conditions for minimizing
+$\mathcal{L}_\rho(\,\cdot\,, \lambda)$ over $x$ give:
+\[
+  \nabla f(x) + \bigl(\lambda + \rho\,c(x)\bigr)^\top \nabla c(x) = 0.
+\]
+Comparing with the KKT condition
+$\nabla f(x^*) + {\lambda^*}^\top \nabla c(x^*) = 0$, we see that an exact
+minimizer $\hat{x}(\lambda)$ of the augmented Lagrangian satisfies the KKT conditions
+of the original problem with the \emph{effective multiplier}
+$\lambda + \rho\,c(\hat{x})$.
+This motivates the multiplier update rule:
+\begin{equation}
+  \lambda^{k+1} = \lambda^k + \rho\,c(x^{k+1})
+  \label{eq:update}
+\end{equation}
+which drives the multiplier estimate toward the true $\lambda^*$ as the iterates
+improve.
+
+\section{The Method of Multipliers Algorithm}
+
+The basic Augmented Lagrangian Method (ALM) is as follows.
+
+\medskip
+\noindent\textbf{Initialize.} Choose $x^0 \in \mathbb{R}^n$, $\lambda^0 \in
+\mathbb{R}^m$, a penalty parameter $\rho > 0$, and a tolerance $\epsilon > 0$.
+
+\medskip
+\noindent\textbf{Iterate.} For $k = 0, 1, 2, \ldots$ until convergence:
+\begin{enumerate}
+  \item \textbf{Minimization step.} Solve (approximately) the unconstrained subproblem:
+    \[
+      x^{k+1} = \arg\min_{x}\;\mathcal{L}_\rho(x,\,\lambda^k).
+    \]
+  \item \textbf{Multiplier update.} Set
+    $\lambda^{k+1} = \lambda^k + \rho\,c(x^{k+1}).$
+  \item \textbf{Convergence check.} Stop if
+    $\|c(x^{k+1})\| \leq \epsilon$ and
+    $\|\nabla_x \mathcal{L}_\rho(x^{k+1}, \lambda^{k+1})\| \leq \epsilon$.
+\end{enumerate}
+
+\medskip
+The penalty parameter $\rho$ may be held fixed or increased adaptively when constraint
+violation does not decrease sufficiently. Under standard regularity assumptions---the
+second-order sufficient conditions and a constraint qualification at the
+solution---ALM converges at a \emph{linear rate} for fixed $\rho$, with the rate
+improving as $\rho$ increases. The art lies in choosing $\rho$ large enough for fast
+convergence but not so large as to cause ill-conditioning in the subproblem.
+
+A crucial practical advantage is that each subproblem is an \emph{unconstrained}
+optimization problem, for which a wide array of mature algorithms (gradient descent,
+L-BFGS, Newton's method, and so on) are readily available.
+The structure of $f$ and $c$ can be exploited in the subproblem solver without
+requiring specialized constrained-optimization machinery.
+
+\section{Extensions and Variants}
+
+The augmented Lagrangian framework extends naturally in several important directions.
+
+\textbf{Inequality constraints} of the form $c_i(x) \leq 0$ can be accommodated by
+modifying the multiplier update to include a projection onto the nonnegative orthant,
+yielding the \emph{bound-constrained augmented Lagrangian}. Alternatively, inequality
+constraints can be converted to equalities by introducing slack variables
+$s_i \geq 0$: $c_i(x) + s_i = 0$.
+
+\textbf{The Alternating Direction Method of Multipliers (ADMM)} is a powerful variant
+that has gained enormous popularity in large-scale and distributed optimization.
+ADMM exploits separable structure by splitting the minimization step into two
+alternating updates, each of which may be substantially easier than the full joint
+minimization. Problems of the form
+\[
+  \min_{x,\,z}\; f(x) + g(z) \quad \text{subject to} \quad Ax + Bz = c
+\]
+are naturally handled by ADMM, and the algorithm has provable convergence guarantees
+under convexity. Its combination of simplicity, scalability, and flexibility has made
+it a workhorse of modern machine learning, signal processing, and statistics.
+
+\textbf{Proximal augmented Lagrangian methods} add a proximal regularization term
+$\frac{1}{2\tau}\|x - x^k\|^2$ to the subproblem, stabilizing the iterates and
+permitting larger step sizes. Such methods are particularly relevant in nonconvex
+settings where only local minimization of the subproblem is performed.
+
+\section{Why Augmented Lagrangian Methods Matter}
+
+Augmented Lagrangian methods occupy a central place in modern nonlinear programming.
+Compared to pure penalty methods, they achieve better numerical conditioning and do
+not require the penalty parameter to grow without bound to find a feasible solution.
+Compared to interior-point methods, they are often simpler to implement, naturally
+handle large-scale or distributed problems, and are compatible with warm-starting.
+
+In nonconvex optimization---which encompasses the vast majority of practical
+engineering and machine learning problems---augmented Lagrangian methods remain among
+the most competitive general-purpose solvers. Major software packages, including
+\textsc{Lancelot}, \textsc{Algencan}, and numerous ADMM implementations in convex
+optimization toolboxes, are built on augmented Lagrangian foundations.
+Their flexibility, the availability of convergence theory even in nonconvex settings
+under reasonable assumptions, and their compatibility with modern automatic
+differentiation tools ensure that augmented Lagrangian methods will remain a
+cornerstone of computational optimization for the foreseeable future.
+
+\bigskip
+\noindent\rule{\textwidth}{0.4pt}
+
+\smallskip
+\noindent\textit{Further Reading.}
+Bertsekas, D.~P. (1982).
+\textit{Constrained Optimization and Lagrange Multiplier Methods}.
+Academic Press.
+
+\noindent
+Boyd, S., Parikh, N., Chu, E., Peleato, B., and Eckstein, J. (2011).
+Distributed optimization and statistical learning via the alternating direction
+method of multipliers.
+\textit{Foundations and Trends in Machine Learning}, 3(1), 1--122.
+
+\noindent
+Nocedal, J.\ and Wright, S.~J. (2006).
+\textit{Numerical Optimization} (2nd ed.). Springer.
+
+\end{document}
